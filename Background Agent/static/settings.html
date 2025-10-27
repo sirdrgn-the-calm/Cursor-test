@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Background Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Settings</h1>
+            <p class="subtitle">Manage your API keys and integrations</p>
+        </header>
+
+        <div class="nav-links">
+            <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <!-- Settings Form -->
+        <div class="card">
+            <h2>API Configuration</h2>
+            <p style="color: #666; margin-bottom: 20px;">
+                Enter your API keys below to enable export functionality. All keys are encrypted and stored securely.
+            </p>
+
+            <form id="settingsForm">
+                <!-- Notion Settings -->
+                <div class="settings-section">
+                    <h3>🗒️ Notion Integration</h3>
+                    
+                    <div class="oauth-section">
+                        <h4>✨ Recommended: Connect with Notion (OAuth)</h4>
+                        <p class="oauth-description">Securely connect your Notion account with one click. No API keys needed!</p>
+                        
+                        <div id="notionOAuthStatus" class="oauth-status">
+                            <!-- Will be filled by JavaScript -->
+                        </div>
+                        
+                        <div class="oauth-buttons">
+                            <button type="button" onclick="connectNotion()" class="btn btn-primary oauth-btn" id="notionConnectBtn">
+                                🔗 Connect Notion Account
+                            </button>
+                            <button type="button" onclick="disconnectService('notion')" class="btn btn-danger" id="notionDisconnectBtn" style="display: none;">
+                                Disconnect
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="manual-section">
+                        <details>
+                            <summary>Alternative: Manual API Token</summary>
+                            <div class="form-group">
+                                <label for="notionToken">
+                                    Notion API Token
+                                    <span class="help-text">Get from <a href="https://www.notion.so/my-integrations" target="_blank">notion.so/my-integrations</a></span>
+                                </label>
+                                <input type="password" id="notionToken" placeholder="secret_...">
+                                <button type="button" class="toggle-visibility" onclick="togglePasswordVisibility('notionToken')">
+                                    👁️ Show
+                                </button>
+                            </div>
+                            <div class="status-indicator">
+                                <span id="notionManualStatus" class="status-badge">Not Configured</span>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Airtable Settings -->
+                <div class="settings-section">
+                    <h3>📋 Airtable Integration</h3>
+                    
+                    <div class="oauth-section">
+                        <h4>✨ Recommended: Connect with Airtable (OAuth)</h4>
+                        <p class="oauth-description">Securely connect your Airtable account with one click. No API keys needed!</p>
+                        
+                        <div id="airtableOAuthStatus" class="oauth-status">
+                            <!-- Will be filled by JavaScript -->
+                        </div>
+                        
+                        <div class="oauth-buttons">
+                            <button type="button" onclick="connectAirtable()" class="btn btn-primary oauth-btn" id="airtableConnectBtn">
+                                🔗 Connect Airtable Account
+                            </button>
+                            <button type="button" onclick="disconnectService('airtable')" class="btn btn-danger" id="airtableDisconnectBtn" style="display: none;">
+                                Disconnect
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="manual-section">
+                        <details>
+                            <summary>Alternative: Manual API Token</summary>
+                            <div class="form-group">
+                                <label for="airtableKey">
+                                    Airtable API Key
+                                    <span class="help-text">Get from <a href="https://airtable.com/create/tokens" target="_blank">airtable.com/create/tokens</a></span>
+                                </label>
+                                <input type="password" id="airtableKey" placeholder="pat...">
+                                <button type="button" class="toggle-visibility" onclick="togglePasswordVisibility('airtableKey')">
+                                    👁️ Show
+                                </button>
+                            </div>
+                            <div class="status-indicator">
+                                <span id="airtableManualStatus" class="status-badge">Not Configured</span>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Google Sheets Settings -->
+                <div class="settings-section">
+                    <h3>📈 Google Sheets Integration</h3>
+                    
+                    <div class="oauth-section">
+                        <h4>✨ Recommended: Connect with Google (OAuth)</h4>
+                        <p class="oauth-description">Securely connect your Google account with one click. No service account needed!</p>
+                        
+                        <div id="googleOAuthStatus" class="oauth-status">
+                            <!-- Will be filled by JavaScript -->
+                        </div>
+                        
+                        <div class="oauth-buttons">
+                            <button type="button" onclick="connectGoogle()" class="btn btn-primary oauth-btn" id="googleConnectBtn">
+                                🔗 Connect Google Account
+                            </button>
+                            <button type="button" onclick="disconnectService('google')" class="btn btn-danger" id="googleDisconnectBtn" style="display: none;">
+                                Disconnect
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="manual-section">
+                        <details>
+                            <summary>Alternative: Service Account Credentials</summary>
+                            <div class="form-group">
+                                <label for="googleCreds">
+                                    Google Service Account Credentials (JSON)
+                                    <span class="help-text">Paste the entire JSON content from your service account key file</span>
+                                </label>
+                                <textarea id="googleCreds" rows="6" placeholder='{"type": "service_account", "project_id": "...", ...}'></textarea>
+                            </div>
+                            <div class="status-indicator">
+                                <span id="googleManualStatus" class="status-badge">Not Configured</span>
+                            </div>
+                            <div class="help-box">
+                                <strong>How to get Google credentials:</strong>
+                                <ol>
+                                    <li>Go to <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></li>
+                                    <li>Create or select a project</li>
+                                    <li>Enable Google Sheets API</li>
+                                    <li>Create a service account</li>
+                                    <li>Download the JSON key file</li>
+                                    <li>Copy and paste the entire JSON content above</li>
+                                    <li>Share your spreadsheet with the service account email</li>
+                                </ol>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+                    <button type="button" onclick="testConnections()" class="btn btn-secondary">🔍 Test Connections</button>
+                    <button type="button" onclick="clearSettings()" class="btn btn-danger">🗑️ Clear All</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card">
+            <h2>📚 Help & Documentation</h2>
+            
+            <div class="help-section">
+                <h3>Why do I need API keys?</h3>
+                <p>API keys allow Background Agent to export your scraped products directly to Notion, Airtable, and Google Sheets. Without them, you can still export to Excel and CSV files.</p>
+            </div>
+
+            <div class="help-section">
+                <h3>Is it safe to enter my API keys?</h3>
+                <p>Yes! Your API keys are:</p>
+                <ul>
+                    <li>✅ Encrypted using industry-standard encryption (Fernet)</li>
+                    <li>✅ Stored locally in your database</li>
+                    <li>✅ Never sent to any third party</li>
+                    <li>✅ Only used when you initiate an export</li>
+                </ul>
+            </div>
+
+            <div class="help-section">
+                <h3>Permissions needed</h3>
+                <ul>
+                    <li><strong>Notion:</strong> Read and write access to your databases</li>
+                    <li><strong>Airtable:</strong> Read and write access to your bases</li>
+                    <li><strong>Google Sheets:</strong> Full access to spreadsheets (via service account)</li>
+                </ul>
+            </div>
+
+            <div class="help-section">
+                <h3>Troubleshooting</h3>
+                <ul>
+                    <li>If exports fail, verify your API keys are correct</li>
+                    <li>For Notion: Make sure you shared the database with your integration</li>
+                    <li>For Airtable: Ensure the token has access to your base</li>
+                    <li>For Google Sheets: Share the spreadsheet with the service account email</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="/static/settings.js"></script>
+</body>
+</html>
+

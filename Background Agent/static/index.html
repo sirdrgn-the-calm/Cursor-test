@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Agent - Product Scraper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Background Agent</h1>
+            <p class="subtitle">Universal Product Scraper</p>
+        </header>
+
+        <div class="nav-links">
+            <a href="/static/settings.html" class="btn btn-secondary">⚙️ Settings</a>
+        </div>
+
+        <!-- Scraping Form -->
+        <div class="card">
+            <h2>Start Scraping</h2>
+            <form id="scrapeForm">
+                <div class="form-group">
+                    <label for="url">Website URL</label>
+                    <input type="url" id="url" placeholder="https://example.com/products" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="strategy">Scraping Strategy</label>
+                    <select id="strategy">
+                        <option value="auto">Auto (Try all methods)</option>
+                        <option value="api">API/Webhook Only</option>
+                        <option value="sitemap">Sitemap Only</option>
+                        <option value="single">Single Page</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="maxProducts">Max Products</label>
+                    <input type="number" id="maxProducts" value="100" min="1" max="1000">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Start Scraping</button>
+            </form>
+        </div>
+
+        <!-- Jobs List -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Scraping Jobs</h2>
+                <button onclick="refreshJobs()" class="btn btn-secondary">Refresh</button>
+            </div>
+            <div id="jobsList" class="jobs-list">
+                <p class="loading">Loading jobs...</p>
+            </div>
+        </div>
+
+        <!-- Products List -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Products</h2>
+                <div class="export-buttons">
+                    <button onclick="exportProducts('excel')" class="btn btn-success">Export Excel</button>
+                    <button onclick="exportProducts('csv')" class="btn btn-success">Export CSV</button>
+                    <button onclick="showExportModal('notion')" class="btn btn-success">Export Notion</button>
+                    <button onclick="showExportModal('airtable')" class="btn btn-success">Export Airtable</button>
+                    <button onclick="showExportModal('sheets')" class="btn btn-success">Export Sheets</button>
+                </div>
+            </div>
+            <div id="productsList" class="products-list">
+                <p class="loading">Loading products...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeExportModal()">&times;</span>
+            <h2>Export Settings</h2>
+            <div id="exportForm">
+                <!-- Dynamic export form will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+
